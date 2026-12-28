@@ -47,7 +47,7 @@ function Warn($m) { Write-Host "    ATTENTION : $m" -ForegroundColor Yellow }
 function Fail($m) { Write-Host "`nÉCHEC : $m" -ForegroundColor Red; exit 1 }
 
 $src = $PSScriptRoot
-foreach ($f in 'agent.mjs', 'render-core.mjs', 'audio.mjs', 'audio-worker.mjs', 'engine-id.mjs', 'package.json', 'core\ENGINE.json') { if (-not (Test-Path (Join-Path $src $f))) { Fail "fichier $f introuvable à côté du script (décompressez tout le zip)" } }
+foreach ($f in 'agent.mjs', 'ace.mjs', 'render-core.mjs', 'audio.mjs', 'audio-worker.mjs', 'engine-id.mjs', 'package.json', 'core\ENGINE.json') { if (-not (Test-Path (Join-Path $src $f))) { Fail "fichier $f introuvable à côté du script (décompressez tout le zip)" } }
 
 function Refresh-Path {
   $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -118,7 +118,7 @@ Step "Copie dans $InstallDir"
 $existing = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 if ($existing) { Info 'agent déjà installé : arrêt pour mise à jour'; Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
 New-Item -ItemType Directory -Force -Path $InstallDir, (Join-Path $InstallDir 'ffmpeg'), (Join-Path $InstallDir 'work') | Out-Null
-foreach ($f in 'agent.mjs', 'render-core.mjs', 'audio.mjs', 'audio-worker.mjs', 'engine-id.mjs', 'package.json', 'config.example.json', 'README.md', 'uninstall-windows.ps1', 'start-agent.cmd') {
+foreach ($f in 'agent.mjs', 'ace.mjs', 'render-core.mjs', 'audio.mjs', 'audio-worker.mjs', 'engine-id.mjs', 'package.json', 'config.example.json', 'README.md', 'uninstall-windows.ps1', 'start-agent.cmd') {
   $p = Join-Path $src $f
   if ((Test-Path $p) -and ((Resolve-Path $p).Path -ne (Join-Path $InstallDir $f))) { Copy-Item $p -Destination $InstallDir -Force }
 }

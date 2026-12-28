@@ -1,4 +1,4 @@
-import { $, $$, esc, bootSite, mountBackground, reveal, colorOf, t, onLangChange } from './site.js?v=1.21.4';
+import { $, $$, esc, bootSite, mountBackground, reveal, colorOf, t, onLangChange } from './site.js?v=1.22.0';
 
 mountBackground(); await bootSite('/demarrer');
 function buildSteps() {

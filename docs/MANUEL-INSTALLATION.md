@@ -1,4 +1,4 @@
-# Manuel d’installation — soundtube 1.21.4
+# Manuel d’installation — soundtube 1.22.0
 
 ## Prérequis
 
@@ -191,6 +191,21 @@ Puis **Ctrl+F5** sur Admin : pastille **v1.19.2**, section **03 Modèles IA** (D
 
 - [SECURITY.md](./SECURITY.md)
 - [EXPOSITION.md](./EXPOSITION.md)
+
+
+## v1.22.0
+
+```bash
+/opt/soundtube/app/scripts/update.sh /root/soundtube-1.22.0-patch.tar.gz
+curl -s http://127.0.0.1:8080/healthz   # {"ok":true,"version":"1.22.0"}
+```
+
+- Nouveau : **ACE Music (IA)**, moteur optionnel réservé à l’admin — Admin › **06d ACE Music (IA)** et choix du moteur sur la
+  page Créer. Réglages : `/var/lib/soundtube/ace.json`. Rien à installer sur le CT : ACE tourne sur les nœuds PC / Mac.
+- Agents de nœud : le moteur audio est inchangé (empreinte identique à 1.21.4), donc les agents 1.21.4 continuent de rendre
+  musique et vidéo. Pour ACE, réinstaller l’agent **1.22.0** sur le PC et le Mac, puis installer ACE Music sur ces machines :
+  voir [NODES.md › ACE Music](./NODES.md#9-ace-music-ia-sur-les-nœuds--v1220).
+- Ensuite : Admin › 06d › **Activer ACE Music** › **Enregistrer** › **Tester les nœuds**.
 
 ## v1.21.4
 

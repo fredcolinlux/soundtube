@@ -274,3 +274,86 @@ sont toujours rendus sur le CT : les agents n’ont pas accès au dossier du NAS
   reste sur le CT : il faut alors installer la même version de Node que le CT (`node -v` sur le CT).
 - Un morceau long rendu sur le PC renvoie son WAV au CT (≈ 635 Mo par heure). En gigabit, compter environ 6 s par
   heure de musique.
+
+## 9. ACE Music (IA) sur les nœuds — v1.22.0
+
+ACE Music V1 Flash est un moteur de génération musicale par IA, **optionnel** et **réservé à l’administrateur**.
+soundtube reste sur le CT (interface, admin, jobs, bibliothèque). La génération ACE tourne sur les nœuds de rendu
+existants — le PC Windows (carte NVIDIA) et le Mac mini (Apple Silicon) — qui utilisent leur GPU. Le CT n’exécute pas ACE.
+
+Déroulé :
+1. L’admin choisit **ACE Music (IA)** sur la page Créer et décrit le morceau (paroles facultatives, instrumental, durée 5 à 600 s, graine).
+2. Le CT choisit un nœud dont l’agent 1.22.0 signale ACE disponible : **PC NVIDIA d’abord, puis Mac**, puis les autres
+   (ou le nœud préféré choisi dans Admin › 06d).
+3. Le CT envoie description, paroles, durée et graine à l’agent du nœud (`POST /ace`, jeton du nœud).
+4. L’agent appelle le service ACE **local à cette machine** (`http://127.0.0.1:23765` ; ACE n’écoute que sur la boucle locale,
+   il n’est donc jamais exposé au réseau), suit la génération, récupère le WAV.
+5. Le CT récupère le WAV auprès de l’agent, le convertit (WAV 16 bits + MP3), calcule la forme d’onde et range le morceau
+   dans la bibliothèque (propriétaire : admin). Vidéo, miniature, textes et ZIP fonctionnent comme pour les autres morceaux.
+   Le morceau porte `meta.engine = "ace"` et la description envoyée.
+
+Si aucun nœud n’a ACE disponible, la génération est refusée avec un message qui donne la raison pour chaque nœud.
+Il n’y a **pas** de repli silencieux sur le CT. Une option avancée d’Admin › 06d (« service ACE sur le CT lui-même »,
+désactivée par défaut) permet d’utiliser un service ACE installé sur le CT ; ce n’est pas le fonctionnement prévu.
+
+### Agent 1.22.0
+
+L’agent 1.22.0 ajoute ACE. Le moteur audio n’a pas changé (même empreinte qu’en 1.21.4) : un agent 1.21.4 continue de
+rendre musique et vidéo, mais ne peut pas générer avec ACE (Admin › 06d affiche « agent … sans ACE : réinstaller l’agent 1.22.0 »).
+
+Windows (PowerShell administrateur) :
+
+```powershell
+Expand-Archive "$env:USERPROFILE\Downloads\soundtube-node-agent-1.22.0-windows.zip" -DestinationPath "$env:USERPROFILE\Downloads\st-agent" -Force
+cd "$env:USERPROFILE\Downloads\st-agent\soundtube-node-agent-1.22.0"
+Set-ExecutionPolicy -Scope Process Bypass -Force
+.\install-windows.ps1
+```
+
+macOS :
+
+```sh
+cd ~/Downloads && unzip -o soundtube-node-agent-1.22.0-macos.zip && cd soundtube-node-agent-1.22.0
+./install-macos.sh            # ou : sudo ./install-macos.sh --system
+```
+
+Le jeton existant est conservé. Réglages facultatifs de `config.json` : `"ace": false` désactive ACE sur ce nœud ;
+`"aceUrl"` change l’adresse du service ACE local (défaut `http://127.0.0.1:23765`).
+
+### Installer ACE Music sur le PC Windows
+
+Dans PowerShell (compte utilisateur) :
+
+```powershell
+irm https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/latest/download/install.ps1 | iex
+acemusic service start
+acemusic ps
+curl.exe -s http://127.0.0.1:23765/api/identity
+```
+
+Le programme s’installe dans `%USERPROFILE%\.local\bin`, prépare son environnement Python et télécharge les modèles
+(environ 13 Go de disque ; carte NVIDIA à partir de 8 Go de mémoire). La dernière commande doit répondre
+`{"service":"acemusic",...}`. La page ACE est sur http://127.0.0.1:23765. Si `acemusic` n’est pas reconnu, utiliser le
+chemin complet ou rouvrir PowerShell.
+
+### Installer ACE Music sur le Mac mini (Apple Silicon)
+
+```sh
+curl -fsSL https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/latest/download/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+acemusic service start
+acemusic ps
+curl -s http://127.0.0.1:23765/api/identity
+```
+
+Environ 13 Go de disque. ACE utilise la puce Apple (MLX).
+
+Le service ACE doit tourner dans la session de l’utilisateur qui l’a installé ; après un redémarrage de la machine,
+relancer `acemusic service start` (ou ouvrir l’application ACE Music) avant de générer.
+
+### Licence et attribution
+
+Le code d’ACE est sous Apache 2.0 ; les **poids** du modèle sont sous la licence communautaire ACE Music v1 Flash.
+Proposer ACE à d’autres personnes comme service de génération musicale demande une licence écrite séparée : dans soundtube,
+ACE est donc réservé à l’administrateur (les autres comptes et les visiteurs ne peuvent pas le déclencher).
+Là où ACE est proposé, le texte « ACE Music » renvoie vers https://acemusic.ai. soundtube ne fournit ni le code ni les poids d’ACE.

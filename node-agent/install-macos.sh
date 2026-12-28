@@ -74,7 +74,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
-for f in agent.mjs render-core.mjs audio.mjs audio-worker.mjs engine-id.mjs package.json core/ENGINE.json; do
+for f in agent.mjs ace.mjs render-core.mjs audio.mjs audio-worker.mjs engine-id.mjs package.json core/ENGINE.json; do
   [[ -f "$SRC/$f" ]] || fail "fichier $f introuvable à côté du script (décompressez tout le zip)"
 done
 
@@ -174,7 +174,7 @@ fi
 # --- 3. Copie de l'agent -------------------------------------------------------------------------
 step "Copie dans $INSTALL_DIR"
 # sudo inévitable seulement avec --system (écriture hors du home + LaunchDaemon).
-COPY_FILES=(agent.mjs render-core.mjs audio.mjs audio-worker.mjs engine-id.mjs package.json config.example.json README.md install-macos.sh uninstall-macos.sh start-agent.sh)
+COPY_FILES=(agent.mjs ace.mjs render-core.mjs audio.mjs audio-worker.mjs engine-id.mjs package.json config.example.json README.md install-macos.sh uninstall-macos.sh start-agent.sh)
 if [[ "$SYSTEM" -eq 1 ]]; then
   sudo mkdir -p "$INSTALL_DIR" "$INSTALL_DIR/work"
   for f in "${COPY_FILES[@]}"; do sudo cp "$SRC/$f" "$INSTALL_DIR/$f"; done

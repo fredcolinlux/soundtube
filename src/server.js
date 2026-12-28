@@ -50,6 +50,7 @@ import { DemoQueue, DEMO_MAX_SEC } from './demo.js';
 import { sendErrorPage, wantsHtml } from './http-errors.js';
 import * as demoTracks from './demotracks.js';
 import * as extSamples from './extsamples.js';
+import * as ace from './ace.js';
 
 const store = openStore(config.dataDir);
 extSamples.initExternalSamples(); // v1.21.4 : index des samples externes (hérité par les workers de rendu)
@@ -219,7 +220,10 @@ for (const r of store.missingDates?.() || []) {
 
 // Reprise des tâches interrompues (redémarrage du service)
 for (const st of ['running', 'queued']) {
-  for (const t of store.list({ status: st, limit: 1000 }).items.reverse()) { store.update(t.id, { status: 'queued', progress: 0, stage: 'En attente' }); jobs.enqueue(t.id); }
+  for (const t of store.list({ status: st, limit: 1000 }).items.reverse()) {
+    // v1.22.0 : un job ACE interrompu n'est pas relancé par le moteur algorithmique
+    if (t.meta?.engine === 'ace') { store.update(t.id, { status: 'error', error: 'Génération ACE Music interrompue par un redémarrage du service.', stage: 'Erreur', finished_at: new Date().toISOString() }); continue; }
+    store.update(t.id, { status: 'queued', progress: 0, stage: 'En attente' }); jobs.enqueue(t.id); }
 }
 
 const URLNAME = { mid: 'track.mid', midzip: 'midi.zip', mp4: 'video.mp4', thumb: 'thumb.jpg', wav: 'audio.wav', mp3: 'audio.mp3' };
@@ -462,6 +466,21 @@ app.put('/api/admin/demo-tracks', wrap((req, res) => {
   catch (e) { if (/^demoTracks/.test(e.message)) return res.status(e.status || 400).json({ error: i18nMsg(req, e.message), id: e.id || null }); throw e; }
   res.json(demoAdminView());
 }));
+
+/* ---- v1.22.0 : ACE Music V1 Flash (moteur optionnel, admin uniquement ; génération sur les nœuds PC / Mac) ---- */
+const aceAdminOnly = (req, res) => { if (req.authUser?.role !== 'admin') { res.status(req.authUser ? 403 : 401).json({ error: i18nMsg(req, req.authUser ? 'forbidden' : 'authRequired') }); return false; } return true; };
+app.get('/api/ace', awrap(async (req, res) => { if (!req.authUser) return res.status(401).json({ error: i18nMsg(req, 'authRequired') }); res.json(await ace.userView(renderNodes, req.authUser)); }));
+app.post('/api/ace/generate', awrap(async (req, res) => {
+  if (!aceAdminOnly(req, res)) return;
+  try { const t = await ace.startGeneration(renderNodes, store, tracksDir, req.body || {}, { ownerId: req.authUser.id, onDone: (x) => jobs.onDone?.(x) }); res.status(202).json(present(t)); }
+  catch (e) { if (e.status) return res.status(e.status).json({ error: e.message, code: e.code || null }); throw e; }
+}));
+app.get('/api/admin/ace', awrap(async (req, res) => res.json(await ace.adminView(renderNodes, { fresh: req.query.fresh != null }))));
+app.put('/api/admin/ace', awrap(async (req, res) => {
+  try { ace.updateSettings(req.body || {}); } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); throw e; }
+  res.json(await ace.adminView(renderNodes));
+}));
+app.post('/api/admin/ace/test', awrap(async (req, res) => res.json(await ace.adminView(renderNodes, { fresh: true }))));
 
 /* ---- v1.21.4 : Admin › Samples externes (dossier en lecture seule, ex. NAS monté sur /mnt/samples) ---- */
 app.get('/api/admin/samples', (req, res) => res.json(extSamples.view()));

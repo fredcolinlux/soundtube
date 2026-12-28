@@ -1,4 +1,4 @@
-# Installation manual — soundtube 1.21.4
+# Installation manual — soundtube 1.22.0
 
 ## Requirements
 
@@ -218,6 +218,21 @@ Hard-refresh Admin: pill **v1.19.2**, section **03 AI models** (Director | Watch
 ## v1.20.0 — Security & public exposure
 
 See [SECURITY.md](./SECURITY.md) and [EXPOSURE.md](./EXPOSURE.md).
+
+
+## v1.22.0
+
+```bash
+/opt/soundtube/app/scripts/update.sh /root/soundtube-1.22.0-patch.tar.gz
+curl -s http://127.0.0.1:8080/healthz   # {"ok":true,"version":"1.22.0"}
+```
+
+- New: **ACE Music (AI)**, optional admin-only engine — Admin › **06d ACE Music (AI)** and engine choice on the Create page.
+  Settings: `/var/lib/soundtube/ace.json`. Nothing to install on the CT: ACE runs on the PC / Mac nodes.
+- Node agents: the audio engine is unchanged (same fingerprint as 1.21.4), so 1.21.4 agents keep rendering music and video.
+  For ACE, reinstall agent **1.22.0** on the PC and the Mac, then install ACE Music on those machines: see
+  [NODES.md › ACE Music](./NODES.md).
+- Then: Admin › 06d › **Enable ACE Music** › **Save** › **Test the nodes**.
 
 ## v1.21.4
 

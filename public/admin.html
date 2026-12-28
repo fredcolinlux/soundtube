@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0b1022">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/app.css?v=1.21.4">
+  <link rel="stylesheet" href="/css/app.css?v=1.22.0">
 </head>
 <body>
   <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
@@ -251,6 +251,32 @@
       <p class="hint" data-i18n="admin.extDocs">Montage du NAS (hôte Proxmox, cifs, ro=1) : voir docs/MANUEL-INSTALLATION.md › « Samples du NAS ».</p>
     </section>
 
+    <section class="module panel" id="aceCard">
+      <div class="module-head">
+        <h2><span class="num">06d</span><span data-i18n="admin.aceTitle">ACE Music (IA)</span></h2>
+        <span class="hint" id="aceState">—</span>
+      </div>
+      <p class="hint" data-i18n="admin.aceHint">Moteur de génération optionnel, réservé à l’administrateur. La génération est faite par ACE Music V1 Flash installé sur un nœud de rendu (PC Windows avec carte NVIDIA, Mac mini) ; le CT envoie la demande à l’agent du nœud, qui appelle le service ACE local de cette machine et renvoie l’audio. Le morceau est rangé dans la bibliothèque comme les autres (vidéo, miniature, textes, ZIP). Le moteur soundtube reste le moteur par défaut.</p>
+      <div class="grid-3">
+        <div class="field"><label>&nbsp;</label><label class="toggle"><input type="checkbox" id="aceEnabled"><span data-i18n="admin.aceEnabled">Activer ACE Music (admin seulement)</span></label></div>
+        <div class="field"><label>&nbsp;</label><label class="toggle"><input type="checkbox" id="aceInstr"><span data-i18n="admin.aceInstr">Instrumental par défaut</span></label></div>
+        <div class="field"><label for="aceDur" data-i18n="admin.aceDur">Durée par défaut (s, 5 à 600)</label><input type="number" id="aceDur" min="5" max="600" step="1"></div>
+        <div class="field"><label for="aceNode" data-i18n="admin.aceNode">Nœud préféré</label><select id="aceNode"></select></div>
+        <div class="field"><label for="aceTimeout" data-i18n="admin.aceTimeout">Délai maximal (min)</label><input type="number" id="aceTimeout" min="5" max="240" step="1"></div>
+      </div>
+      <details class="adv"><summary data-i18n="admin.aceCtOpt">Option avancée : service ACE sur le CT lui-même (désactivée par défaut)</summary>
+        <div class="grid-3">
+          <div class="field"><label>&nbsp;</label><label class="toggle"><input type="checkbox" id="aceAllowCt"><span data-i18n="admin.aceAllowCt">Utiliser un service ACE local au CT si aucun nœud n’a ACE</span></label></div>
+          <div class="field span-2"><label for="aceCtUrl" data-i18n="admin.aceCtUrl">URL du service ACE sur le CT</label><input type="text" id="aceCtUrl" placeholder="http://127.0.0.1:23765" spellcheck="false" autocomplete="off"></div>
+        </div>
+      </details>
+      <div class="row"><button class="btn btn-primary" id="aceSave" type="button" data-i18n="common.save">Enregistrer</button>
+        <button class="btn" id="aceTest" type="button" data-i18n="admin.aceTest">Tester les nœuds</button>
+        <span class="hint" id="aceMsg"></span></div>
+      <div id="aceInfo"></div>
+      <p class="hint"><span data-i18n="admin.aceAttr">Généré avec</span> <a href="https://acemusic.ai" target="_blank" rel="noopener noreferrer">ACE Music</a>. <span data-i18n="admin.aceLicense">Les poids d’ACE Music V1 Flash sont sous licence communautaire ACE Music ; proposer ACE à d’autres comme service de génération musicale demande une licence séparée, d’où l’usage réservé à l’administrateur. Installation d’ACE sur les nœuds : docs/NODES.md.</span></p>
+    </section>
+
     <section class="module panel" id="director">
       <div class="module-head">
         <h2><span class="num">07</span><span data-i18n="admin.dirTitle">Contexte du directeur artistique</span></h2>
@@ -405,14 +431,15 @@
     </footer>
   </main>
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="/js/admin.js?v=1.21.4"></script>
-  <script type="module" src="/js/ytadmin.js?v=1.21.4"></script>
-  <script type="module" src="/js/adminmedia.js?v=1.21.4"></script>
-  <script type="module" src="/js/admindirector.js?v=1.21.4"></script>
-  <script type="module" src="/js/adminprompt.js?v=1.21.4"></script>
-  <script type="module" src="/js/adminauth.js?v=1.21.4"></script>
-  <script type="module" src="/js/adminsocial.js?v=1.21.4"></script>
-  <script type="module" src="/js/admindemo.js?v=1.21.4"></script>
-  <script type="module" src="/js/adminsamples.js?v=1.21.4"></script>
+  <script type="module" src="/js/admin.js?v=1.22.0"></script>
+  <script type="module" src="/js/ytadmin.js?v=1.22.0"></script>
+  <script type="module" src="/js/adminmedia.js?v=1.22.0"></script>
+  <script type="module" src="/js/admindirector.js?v=1.22.0"></script>
+  <script type="module" src="/js/adminprompt.js?v=1.22.0"></script>
+  <script type="module" src="/js/adminauth.js?v=1.22.0"></script>
+  <script type="module" src="/js/adminsocial.js?v=1.22.0"></script>
+  <script type="module" src="/js/admindemo.js?v=1.22.0"></script>
+  <script type="module" src="/js/adminsamples.js?v=1.22.0"></script>
+  <script type="module" src="/js/adminace.js?v=1.22.0"></script>
 </body>
 </html>

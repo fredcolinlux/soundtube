@@ -4,6 +4,15 @@ Spécification interactive : **`/docs`**. JSON OpenAPI 3 : **`GET /api/openapi.j
 
 Base URL typique : `http://<hôte>:8080`. Corps JSON (`Content-Type: application/json`) sauf envois binaires.
 
+
+## ACE Music (IA) — v1.22.0
+
+Moteur optionnel réservé à l’administrateur. `GET /api/ace` : `{ enabled }` (enabled seulement pour l’admin quand ACE est activé,
+avec disponibilité des nœuds). `POST /api/ace/generate` (admin, CSRF) : `{ caption, lyrics?, instrumental?, duration?, seed?, title?, style? }`
+→ `202` morceau en file ; suivi par `GET /api/jobs/{id}`. Erreurs : `403` compte non admin, `409` ACE désactivé, `400` description vide ou
+durée hors 5–600 s, `503` aucun nœud avec ACE (message détaillé). Admin (LAN + session admin) : `GET/PUT /api/admin/ace`, `POST /api/admin/ace/test`.
+Le morceau porte `meta.engine = "ace"`.
+
 ## Santé & options
 
 | Méthode | Chemin | Rôle |

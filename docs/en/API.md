@@ -4,6 +4,15 @@ Interactive docs: **`/docs`**. OpenAPI 3 JSON: **`GET /api/openapi.json`** (`inf
 
 Typical base: `http://<host>:8080`. JSON bodies unless noted.
 
+
+## ACE Music (AI) — v1.22.0
+
+Optional admin-only engine. `GET /api/ace`: `{ enabled }` (enabled only for the admin when ACE is on, with node availability).
+`POST /api/ace/generate` (admin, CSRF): `{ caption, lyrics?, instrumental?, duration?, seed?, title?, style? }` → `202` queued track;
+follow with `GET /api/jobs/{id}`. Errors: `403` non-admin account, `409` ACE disabled, `400` empty description or duration outside 5–600 s,
+`503` no node with ACE (detailed message). Admin (LAN + admin session): `GET/PUT /api/admin/ace`, `POST /api/admin/ace/test`.
+The track carries `meta.engine = "ace"`.
+
 ## Health & options
 
 | Method | Path | Role |

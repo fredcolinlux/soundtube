@@ -1,5 +1,5 @@
 <!-- v1.20.5 routes: / home, /studio studio -->
-# Manuel utilisateur — soundtube 1.21.4
+# Manuel utilisateur — soundtube 1.22.0
 
 L’interface web est en **français** et en **anglais** (**FR | EN** dans la barre du haut). Le choix est stocké dans le navigateur (`localStorage` + cookie `soundtube_ui_lang`). La génération des titres / descriptions / tags YouTube (FR+EN) est **indépendante** de la langue d’interface (`/api/youtube/lang`).
 
@@ -73,6 +73,20 @@ Dans **Mon profil**, tu peux activer un TOTP optionnel : un **QR code** (SVG ser
 Sans connexion, chaque page de style propose un **aperçu de 15 secondes** (audio seul). Les fichiers démo ne rejoignent pas la bibliothèque et sont effacés automatiquement. Le bouton **Connectez-vous pour créer des morceaux complets** mène au login.
 
 Depuis la v1.21.4, la liste « Bibliothèque » d’une page de style, sans connexion, ne montre **que les morceaux choisis par l’admin** (Admin › 06b, 10 au maximum, moins de 5 min) : lecture seule, sans téléchargement, sans YouTube ni actions de bibliothèque. Aucun choix → aucune piste affichée. Une fois connecté, chacun retrouve **ses** morceaux (l’admin voit toute la bibliothèque).
+
+## Nouveautés v1.22.0 — ACE Music (IA)
+
+- **Admin › 06d ACE Music (IA)** : activer ACE (désactivé par défaut), instrumental par défaut, durée par défaut (5 à 600 s),
+  nœud préféré (automatique : PC NVIDIA puis Mac), délai maximal. Le tableau montre pour chaque nœud la version de l’agent,
+  le GPU vu par ACE, la version d’ACE et si ACE est disponible (sinon la raison). **Tester les nœuds** refait le contrôle.
+  Réglages enregistrés dans `/var/lib/soundtube/ace.json`. Option avancée : service ACE sur le CT lui-même (désactivée).
+- **Créer** : quand ACE est activé et que tu es connecté comme admin, un choix **Moteur soundtube** / **ACE Music (IA)**
+  apparaît. Avec ACE : description, instrumental (coché par défaut), paroles facultatives, durée, graine, titre facultatif,
+  bouton « Reprendre la description du directeur artistique ». Le bouton Générer lance ACE sur le nœud choisi ; l’avancement
+  s’affiche sous le formulaire. Le morceau arrive dans la bibliothèque, marqué ACE Music.
+- Les autres comptes et les visiteurs ne voient pas ce choix et ne peuvent pas lancer ACE.
+- Attribution : « ACE Music » renvoie vers https://acemusic.ai. Licence : voir [NODES.md](./NODES.md#9-ace-music-ia-sur-les-nœuds--v1220).
+- Installation d’ACE sur le PC et le Mac, mise à jour des agents : [NODES.md](./NODES.md#9-ace-music-ia-sur-les-nœuds--v1220).
 
 ## Nouveautés v1.21.4
 

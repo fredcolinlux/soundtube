@@ -1,4 +1,4 @@
-# soundtube-node 1.21.4 — agent de rendu musique + vidéo
+# soundtube-node 1.22.0 — agent de rendu musique + vidéo
 
 Petit serveur Node.js (**aucune dépendance npm**) qui reçoit les rendus de soundtube depuis le CT :
 
@@ -12,11 +12,11 @@ Petit serveur Node.js (**aucune dépendance npm**) qui reçoit les rendus de sou
 
 ## Windows 11 (NVIDIA)
 
-1. Décompressez `soundtube-node-agent-1.21.4-windows.zip`.
+1. Décompressez `soundtube-node-agent-1.22.0-windows.zip`.
 2. PowerShell **en administrateur** :
 
 ```powershell
-cd $env:USERPROFILE\Downloads\soundtube-node-agent-1.21.4
+cd $env:USERPROFILE\Downloads\soundtube-node-agent-1.22.0
 Set-ExecutionPolicy -Scope Process Bypass -Force
 .\install-windows.ps1
 # ou : .\install-windows.ps1 -GenerateToken -AudioSlots 2
@@ -28,11 +28,11 @@ Désinstallation : `.\uninstall-windows.ps1`.
 
 ## macOS Apple Silicon (Mac mini M4…)
 
-1. Décompressez `soundtube-node-agent-1.21.4-macos.zip`.
+1. Décompressez `soundtube-node-agent-1.22.0-macos.zip`.
 2. Terminal :
 
 ```bash
-cd ~/Downloads/soundtube-node-agent-1.21.4
+cd ~/Downloads/soundtube-node-agent-1.22.0
 chmod +x install-macos.sh uninstall-macos.sh
 ./install-macos.sh
 # ou : ./install-macos.sh --generate-token --audio-slots 2
@@ -47,7 +47,7 @@ chmod +x install-macos.sh uninstall-macos.sh
 - ffmpeg : `ffmpeg-full` (avec drawtext = titres de chapitre) est préféré s’il est installé ; sinon `brew install ffmpeg-full`. Sans drawtext, les vidéos sont rendues sans titres de chapitre (Admin : « drawtext absent »).
 - Jeton : enregistré dans `config.json` du dossier d’installation (lisible sans sudo) :
   `python3 -c "import json;print(json.load(open('/usr/local/soundtube-node/config.json'))['token'])"` (`--system`).
-  Admin « ECONNREFUSED » = agent non lancé ; « jeton refusé (401) » = jetons différents. v1.21.4 : correctif `NameError: name 'true'` + écriture de `config.json` avec sudo en `--system`.
+  Admin « ECONNREFUSED » = agent non lancé ; « jeton refusé (401) » = jetons différents. v1.22.0 : correctif `NameError: name 'true'` + écriture de `config.json` avec sudo en `--system`.
 
 ### Pare-feu macOS
 
@@ -79,3 +79,11 @@ Args VideoToolbox (débit, pas `-q:v`) : `-b:v` / `-maxrate` / `-bufsize`, `-qmi
 ## API
 
 Identique sur Windows et macOS : `/health`, `/jobs`, `/audio`, `/samples/*`. Voir `docs/NODES.md`.
+
+## ACE Music (v1.22.0)
+
+L’agent 1.22.0 peut générer avec **ACE Music V1 Flash** installé sur cette machine (admin seulement côté soundtube).
+Il appelle le service ACE local `http://127.0.0.1:23765` et signale son état dans `/health` (`ace`). Routes (jeton du nœud) :
+`GET /ace` (état), `POST /ace` (job : `caption`, `lyrics`, `instrumental`, `duration`, `seed`), `GET /ace/{id}`,
+`GET /ace/{id}/audio`, `DELETE /ace/{id}`. `config.json` : `"ace": false` pour désactiver, `"aceUrl"` pour une autre adresse locale.
+Installation d’ACE : docs/NODES.md › « ACE Music (IA) sur les nœuds ».

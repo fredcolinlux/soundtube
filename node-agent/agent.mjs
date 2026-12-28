@@ -13,9 +13,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createAudio, safeRel } from './audio.mjs';
+import { createAce } from './ace.mjs';
 import { SPEC_VERSION, ENCODER_LABEL, DEFAULT_SLOTS, buildArgs, validateSpec, runFfmpeg, detectEncoders, safeName, stripFilter } from './render-core.mjs';
 
-export const AGENT_VERSION = '1.21.4';
+export const AGENT_VERSION = '1.22.0';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export function loadConfig(over = {}) {
@@ -43,6 +44,9 @@ export function loadConfig(over = {}) {
     audioSlots: +pick('audioSlots', 'SOUNDTUBE_NODE_AUDIO_SLOTS', 1) || 1,
     samplesDir: pick('samplesDir', 'SOUNDTUBE_NODE_SAMPLES', '') || '',
     engineRoot: pick('engineRoot', 'SOUNDTUBE_NODE_ENGINE', '') || '',
+    // v1.22.0 : ACE Music V1 Flash local (service sur la boucle locale de ce nœud)
+    ace: String(pick('ace', 'SOUNDTUBE_NODE_ACE', 'true')) !== 'false',
+    aceUrl: pick('aceUrl', 'SOUNDTUBE_NODE_ACE_URL', 'http://127.0.0.1:23765'),
   };
 }
 
@@ -66,6 +70,7 @@ export function startAgent(over = {}) {
     } catch {}
   };
   const audio = createAudio(cfg, log);
+  const ace = createAce(cfg, log);
   log(`[agent] ${cfg.name} — ffmpeg : ${det.ffmpeg || det.error} — encodeurs : ${det.working.join(', ') || 'aucun'} — choisi : ${best || 'aucun'} (${slots} en parallèle)${hasDrawtext ? '' : ' — ATTENTION drawtext absent (titres de chapitre omis ; brew install ffmpeg-full)'} — musique : ${audio.health().ok ? `moteur ${audio.engine.version} (${audio.engine.hash})` : audio.health().reason}`);
 
   const health = () => ({
@@ -75,6 +80,7 @@ export function startAgent(over = {}) {
     drawtext: hasDrawtext, filters: det.filters || null, ffmpegPath: cfg.ffmpeg,
     slots, running, queued: waiting.length, load: +((running + waiting.length) / slots).toFixed(2), uptime: Math.round((Date.now() - started) / 1000), auth: !!cfg.token,
     audio: audio.health(),
+    ace: ace.health(), // v1.22.0
   });
   const authOk = (req) => !cfg.token || (() => { const a = Buffer.from(String(req.headers.authorization || '')), b = Buffer.from('Bearer ' + cfg.token); return a.length === b.length && crypto.timingSafeEqual(a, b); })();
   const send = (res, code, obj) => { const b = JSON.stringify(obj); res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'content-length': Buffer.byteLength(b) }); res.end(b); };
@@ -99,7 +105,7 @@ export function startAgent(over = {}) {
   // ménage : jobs oubliés (sortie non récupérée) supprimés après 2 h
   const gc = setInterval(() => {
     for (const j of jobs.values()) if (Date.now() - (j.endedAt || j.createdAt) > 2 * 3600e3 && j.status !== 'running') drop(j);
-    for (const j of audio.jobs.values()) if (Date.now() - (j.endedAt || j.createdAt) > 3 * 3600e3 && j.status !== 'running' && j.status !== 'queued') audio.drop(j);
+    ace.gc(); for (const j of audio.jobs.values()) if (Date.now() - (j.endedAt || j.createdAt) > 3 * 3600e3 && j.status !== 'running' && j.status !== 'queued') audio.drop(j);
   }, 60e3); gc.unref();
 
   const server = http.createServer(async (req, res) => {
@@ -132,6 +138,22 @@ export function startAgent(over = {}) {
       if (req.method === 'POST' && p === '/samples/plan') return send(res, 200, audio.samplesPlan(await readJson(req, 4e6)));
       if (req.method === 'POST' && p === '/samples/commit') return send(res, 200, audio.samplesCommit());
       if (req.method === 'PUT' && p.startsWith('/samples/files/')) { const rel = decodeURIComponent(p.slice('/samples/files/'.length)); if (!safeRel(rel)) return send(res, 400, { error: 'chemin refusé' }); return send(res, 200, await audio.samplesPut(rel, req)); }
+      // ---- v1.22.0 : génération ACE Music (service ACE local au nœud)
+      if (req.method === 'GET' && p === '/ace') { await ace.refresh(5000); return send(res, 200, ace.health()); }
+      if (req.method === 'POST' && p === '/ace') { const x = ace.create(await readJson(req, 64e3)); return send(res, 201, ace.view(x)); }
+      const xm = /^\/ace\/([0-9a-f]{16})(?:\/(audio))?$/.exec(p);
+      if (xm) {
+        const x = ace.jobs.get(xm[1]); if (!x) return send(res, 404, { error: 'Job ACE inconnu' });
+        if (req.method === 'GET' && !xm[2]) return send(res, 200, ace.view(x));
+        if (req.method === 'GET') {
+          if (x.status !== 'done') return send(res, 409, { error: 'Audio ACE pas prêt' });
+          const f = path.join(x.dir, 'out.wav');
+          if (!fs.existsSync(f)) return send(res, 404, { error: 'Fichier absent' });
+          res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': fs.statSync(f).size }); return fs.createReadStream(f).pipe(res);
+        }
+        if (req.method === 'DELETE') { ace.drop(x); return send(res, 200, { ok: true }); }
+        return send(res, 405, { error: 'Méthode non permise' });
+      }
       const am = /^\/audio\/([0-9a-f]{16})(?:\/files\/(wav|mid|midzip))?$/.exec(p);
       if (am) {
         const j = audio.jobs.get(am[1]); if (!j) return send(res, 404, { error: 'Job musical inconnu' });

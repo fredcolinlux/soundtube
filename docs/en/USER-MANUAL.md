@@ -1,5 +1,5 @@
 <!-- v1.20.5 routes: / home, /studio studio -->
-# User manual — soundtube 1.21.4
+# User manual — soundtube 1.22.0
 
 The web UI is **French** and **English** (**FR | EN** in the top bar). Choice is stored in the browser (`localStorage` + cookie `soundtube_ui_lang`). YouTube title / description / tag generation keeps its existing FR+EN behaviour and is **independent** of the UI language (`/api/youtube/lang`).
 
@@ -79,6 +79,20 @@ Under **My profile** you can enable optional TOTP: a **QR code** (SVG from `/api
 Without an account, each style page offers a **15-second preview** (audio only). Demo files never join the library and are deleted automatically. **Sign in to create full tracks** opens login.
 
 Since v1.21.4, the “Library” list on a style page, when signed out, only shows **the tracks picked by the admin** (Admin › 06b, at most 10, under 5 min): listen-only, no download, no YouTube, no library actions. No selection → no track shown. Once signed in, everyone gets **their own** tracks (the admin sees the whole library).
+
+## What's new in v1.22.0 — ACE Music (AI)
+
+- **Admin › 06d ACE Music (AI)**: enable ACE (off by default), instrumental by default, default duration (5 to 600 s),
+  preferred node (automatic: NVIDIA PC then Mac), maximum time. The table shows for each node the agent version, the GPU seen
+  by ACE, the ACE version and whether ACE is available (otherwise the reason). **Test the nodes** runs the check again.
+  Settings stored in `/var/lib/soundtube/ace.json`. Advanced option: ACE service on the CT itself (off).
+- **Create**: when ACE is enabled and you are signed in as admin, a choice **soundtube engine** / **ACE Music (AI)** appears.
+  With ACE: description, instrumental (checked by default), optional lyrics, duration, seed, optional title, button “Use the
+  art director description”. Generate starts ACE on the chosen node; progress is shown under the form. The track lands in the
+  library, marked ACE Music.
+- Other accounts and visitors do not see this choice and cannot start ACE.
+- Attribution: “ACE Music” links to https://acemusic.ai. License: see [NODES.md](./en/NODES.md).
+- Installing ACE on the PC and the Mac, updating the agents: [NODES.md](./en/NODES.md).
 
 ## What's new in v1.21.4
 

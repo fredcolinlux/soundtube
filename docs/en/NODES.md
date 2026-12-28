@@ -134,3 +134,79 @@ Default LaunchAgent (no elevation); `--system` → LaunchDaemon. Homebrew may in
 ## 7. Security
 
 LAN only. Optional shared token. Never commit tokens or OAuth secrets.
+
+## 9. ACE Music (AI) on the nodes — v1.22.0
+
+ACE Music V1 Flash is an **optional** AI music generation engine, **admin only**. soundtube stays on the CT (UI, admin,
+jobs, library). ACE generation runs on the existing render nodes — the Windows PC (NVIDIA card) and the Mac mini
+(Apple silicon) — using their GPU. The CT does not run ACE.
+
+Flow:
+1. The admin picks **ACE Music (AI)** on the Create page and describes the track (optional lyrics, instrumental, duration 5 to 600 s, seed).
+2. The CT picks a node whose 1.22.0 agent reports ACE available: **NVIDIA PC first, then Mac**, then others (or the preferred node chosen in Admin › 06d).
+3. The CT sends description, lyrics, duration and seed to the node agent (`POST /ace`, node token).
+4. The agent calls the ACE service **local to that machine** (`http://127.0.0.1:23765`; ACE only listens on loopback, so it is never exposed to the network), follows the generation and fetches the WAV.
+5. The CT downloads the WAV from the agent, converts it (16-bit WAV + MP3), computes the waveform and stores the track in the library (owner: admin). Video, thumbnail, texts and ZIP work as for other tracks. The track carries `meta.engine = "ace"` and the description sent.
+
+If no node has ACE available, generation is refused with a message giving the reason for each node. There is **no** silent
+fallback to the CT. An advanced option in Admin › 06d (“ACE service on the CT itself”, off by default) allows using an ACE
+service installed on the CT; this is not the intended setup.
+
+### Agent 1.22.0
+
+Agent 1.22.0 adds ACE. The audio engine is unchanged (same fingerprint as 1.21.4): a 1.21.4 agent still renders music and
+video, but cannot generate with ACE (Admin › 06d shows “agent … without ACE: reinstall agent 1.22.0”).
+
+Windows (administrator PowerShell):
+
+```powershell
+Expand-Archive "$env:USERPROFILE\Downloads\soundtube-node-agent-1.22.0-windows.zip" -DestinationPath "$env:USERPROFILE\Downloads\st-agent" -Force
+cd "$env:USERPROFILE\Downloads\st-agent\soundtube-node-agent-1.22.0"
+Set-ExecutionPolicy -Scope Process Bypass -Force
+.\install-windows.ps1
+```
+
+macOS:
+
+```sh
+cd ~/Downloads && unzip -o soundtube-node-agent-1.22.0-macos.zip && cd soundtube-node-agent-1.22.0
+./install-macos.sh            # or: sudo ./install-macos.sh --system
+```
+
+The existing token is kept. Optional `config.json` settings: `"ace": false` disables ACE on this node; `"aceUrl"` changes the local ACE service address (default `http://127.0.0.1:23765`).
+
+### Install ACE Music on the Windows PC
+
+In PowerShell (user account):
+
+```powershell
+irm https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/latest/download/install.ps1 | iex
+acemusic service start
+acemusic ps
+curl.exe -s http://127.0.0.1:23765/api/identity
+```
+
+The program installs into `%USERPROFILE%\.local\bin`, prepares its Python environment and downloads the models (about
+13 GB of disk; NVIDIA card with at least 8 GB of memory). The last command must answer `{"service":"acemusic",...}`.
+The ACE page is at http://127.0.0.1:23765.
+
+### Install ACE Music on the Mac mini (Apple silicon)
+
+```sh
+curl -fsSL https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/latest/download/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+acemusic service start
+acemusic ps
+curl -s http://127.0.0.1:23765/api/identity
+```
+
+About 13 GB of disk. ACE uses the Apple chip (MLX).
+
+The ACE service runs in the session of the user who installed it; after a reboot, run `acemusic service start` again
+(or open the ACE Music app) before generating.
+
+### License and attribution
+
+ACE code is Apache 2.0; the model **weights** are under the ACE Music v1 Flash Community License. Offering ACE to others as a
+music generation service requires a separate written license, so in soundtube ACE is admin only (other accounts and visitors
+cannot trigger it). Where ACE is offered, the text “ACE Music” links to https://acemusic.ai. soundtube ships neither ACE code nor weights.

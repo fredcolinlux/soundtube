@@ -16,7 +16,7 @@ build_one() {
   OUT="${2:-$ROOT/../soundtube-node-agent-$VER-$platform.zip}"
   TMP="$(mktemp -d)"; D="$TMP/soundtube-node-agent-$VER"
   mkdir -p "$D/core/engine"
-  COMMON="agent.mjs render-core.mjs audio.mjs audio-worker.mjs engine-id.mjs package.json config.example.json README.md"
+  COMMON="agent.mjs ace.mjs render-core.mjs audio.mjs audio-worker.mjs engine-id.mjs package.json config.example.json README.md"
   for f in $COMMON; do cp "$ROOT/node-agent/$f" "$D/"; done
   if [ "$platform" = windows ]; then
     for f in install-windows.ps1 uninstall-windows.ps1 start-agent.cmd; do cp "$ROOT/node-agent/$f" "$D/"; done

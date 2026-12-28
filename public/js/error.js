@@ -1,4 +1,4 @@
-import { bootSite, mountBackground } from './site.js?v=1.21.4';
+import { bootSite, mountBackground } from './site.js?v=1.22.0';
 import { applyDom } from './i18n.js';
 
 mountBackground();
